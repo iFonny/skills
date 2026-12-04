@@ -12,7 +12,9 @@ Install nothing until the user asks in a later message.
 
 ## Rules
 
-- Write the report in French, or in the language that the user asks for, labels included.
+- Write the report in French, or in the language that the user asks for.
+  In a French report, keep the template labels as written: `Breaking`, `Nouveau`, `Mineurs`, `Action requise`, `Sécurité`, `Majeur`.
+  Translate them only for another language.
 - Run every command from `/tmp`.
 - Do not modify projects, read credentials, use `sudo`, or type passwords.
 - Never install a macOS update.
@@ -85,7 +87,9 @@ Without `--deep`, read no project and end the report with a one-line `/mac-updat
 
 ### 4. Report
 
-Use this template, short but complete:
+Use this template exactly.
+It is a contract, not an example.
+Shorten the bullets, never the item list.
 
 ````markdown
 # Mises à jour du <date>
@@ -124,12 +128,36 @@ gh skill update --all
 ````
 
 Give each useful change its own bullet, with as many bullets of each kind as the notes contain.
+A `###` heading has one tag at most, the strongest.
+An item with only useful changes has no tag.
 In a manager, order the items: action required, security, major versions, notable features, useful changes.
 Order the managers by their most important item; the last four sections stay last, from "Skills".
 Each manager heading has its batch command, and `<n>` counts only the items with a new version.
 Give a per-package command only when it fits on one short line.
-"Tout installer" includes every item.
-Comment out each item that needs an action first, with the reason, and name the other items of its manager.
+"Tout installer" includes every pending update except macOS.
+It has no install command for macOS or Homebrew already updated by `brew update`.
+Comment out each included item that needs an action first, with the reason.
+Name the other items of its manager.
+Put only revision bumps and items with one minor fix on the "Mineurs" line.
+Give every other item, except skills and macOS, its own `###` heading.
+List each skill update as its own bullet in the "Skills" section.
+
+Before you send the report, check each point below.
+Correct the report until all points are true:
+
+1. All sections that apply under these rules appear in the template order, with no added section.
+   Empty sections and sections for missing managers are not required.
+   Labels appear only where they apply, with the wording set by the language rule above.
+2. Each item with a new version, except skills and macOS, has its own `###` heading or a place on the "Mineurs" line.
+   Each skill update has its own bullet in "Skills".
+   Use no other grouping.
+3. Each `<n>` equals the number of items with a new version in its section.
+4. Each `###` item, except Homebrew already updated by `brew update`, ends with its per-package command when it fits on one short line.
+   When present, the command is on its own line.
+5. "Tout installer" includes every pending update except macOS.
+   It has no install command for macOS or Homebrew already updated by `brew update`.
+   Each included item that needs an action first is commented out with its reason.
+6. Without `--deep`, the last line is the `/mac-update --deep` offer.
 
 ### 5. Install on request
 
