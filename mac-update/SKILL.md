@@ -113,7 +113,11 @@ Shorten the bullets, never the item list.
 - **Projects** <impact> (--deep uniquement)
 `<per-package command>`
 
-Minor : <nom a→b (résumé)>, ...
+Minor :
+
+| Outil | Version | Résumé | Notes |
+|---|---|---|---|
+| <nom> | <a→b> | <verbe anglais>: <effet> | [notes](<url>) |
 
 ## Skills (<n>) : `gh skill update --all`
 - <nom> (<owner>/<repo>, <ref>)
@@ -145,7 +149,7 @@ Give a per-package command only when it fits on one short line.
 It has no install command for macOS or Homebrew already updated by `brew update`.
 Comment out each included item that needs an action first, with the reason.
 Name the other items of its manager.
-Put only revision bumps and items with one minor fix on the "Minor" line.
+Put only revision bumps and items with one or two minor fixes in the "Minor" table. Each summary starts with an English verb and a colon, then the detail in French, for example `fixes:` or `rebuilds:`. Each row has its `[notes]` link.
 Give every other item, except skills and macOS, its own `###` heading.
 List each skill update as its own bullet in the "Skills" section.
 
@@ -155,11 +159,11 @@ Correct the report until all points are true:
 1. All sections that apply under these rules appear in the template order, with no added section.
    Empty sections and sections for missing managers are not required.
    Labels appear only where they apply, with the wording set by the language rule above.
-2. Each item with a new version, except skills and macOS, has its own `###` heading or a place on the "Minor" line.
+2. Each item with a new version, except skills and macOS, has its own `###` heading or a row in the "Minor" table.
    Each skill update has its own bullet in "Skills".
    Use no other grouping.
 3. Each `<n>` equals the number of items with a new version in its section.
-4. Each `###` heading ends with its `[notes]` link.
+4. Every `###` heading and every `Minor` row has its `[notes]` link.
    Every URL in the report comes from a source that was read.
 5. Each `###` item, except Homebrew already updated by `brew update`, ends with its per-package command when it fits on one short line.
    When present, the command is on its own line.
