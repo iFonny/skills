@@ -11,16 +11,24 @@ The skill installs nothing until you ask in a later message. Add `--deep` to als
 The report is in French unless you ask for another language.
 
 
+### `project-update`
+
+Run [`/project-update`](project-update/SKILL.md) on a project package, or ask which dependencies have updates. The report gives the impact of breaking changes, useful features, constraints, vulnerabilities, and copyable commands.
+The skill checks the project code before it reports a breaking change. It installs nothing until you ask in a later message.
+The report is in French unless you ask for another language.
+
+
 ## Install
 
 ```bash
 gh skill install iFonny/skills maintain-agent-docs
 ```
 
-After publication, install `mac-update`:
+After publication, install `mac-update` and `project-update`:
 
 ```bash
 gh skill install iFonny/skills mac-update
+gh skill install iFonny/skills project-update
 ```
 
 To get later changes:
