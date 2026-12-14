@@ -70,7 +70,7 @@ Check these constraints for each item:
 
 - **Override**: since pnpm 12.23.0, `pnpm update --latest <name>` moves the override. It blocks only when the override uses `npm:`, `$`, or `catalog:`.
 - **Version-bound patch**: the patch needs a redo or a removal. Check whether the issue named in the comment is fixed.
-- **`minimumReleaseAge`**: the default is 1440 minutes, non-strict when the project does not set it. The target is the newest version past the delay. Name the younger version with its date. Also name the version-bound exclusions that the update makes useless.
+- **`minimumReleaseAge`**: the default is 1440 minutes, non-strict when the project does not set it. The target is the newest version past the delay. Name the younger version with its date. Also name the version-bound exclusions that the update makes useless. Apply this rule to every update list you give the user, also outside the report.
 - **Published package**, without `private: true`: a changed `peerDependencies` entry is breaking for its consumers.
 - **Prerelease**: read the `dist-tags`. When `latest` is lower than the installed version, take the highest tag version that shares the installed major and minor, and propose `pnpm update --tag <tag> <pkg>`. `--tag` can downgrade, so read the version of the tag first.
 - **`npm:` alias**: the command is `pnpm add [-D] <alias>@npm:<pkg>@<v>`.
@@ -126,17 +126,28 @@ Shorten each bullet, never drop a change or an item.
 <1-2 lignes : nombres, actions requises, failles>
 
 ## Runtime et gestionnaire
-### <node | pnpm> <installée> → <cible> · [notes](<url>)
+### pnpm <installée> → <cible> · [notes](<url>)
 - <changement 1>
 - <changement 2>
-`<commande>`
+`pnpm update --latest pnpm`
 
-## Failles transitives (<n>)
-- <paquet> <version> via <paquet direct> · <gravité> · corrigé en <version> · [<GHSA>](<url>)
-`pnpm audit --fix=update --no-add-release-age-exclusions`
+### node <installée> → <cible> · [notes](<url>)
+- <changement 1>
+- <changement 2>
+`pnpm update --latest node`
 
 ## Packages (<n>)
-### <pkg ou famille> <installée> → <cible> · <Action required | Security | Major> · [notes](<url>)
+Minor, à lancer en premier :
+
+| Paquet | Version | Résumé | Commande | Notes |
+|---|---|---|---|---|
+| <pkg> | <a→b> | <verbe anglais>: <effet> | `pnpm update --latest <pkg>` | [notes](<url>) |
+
+```bash
+pnpm update --latest <mineures>
+```
+
+### <pkg ou famille> <installée> → <cible> · <Security | Major> · [notes](<url>)
 - **Breaking** <changement> : impact `<fichier:ligne>`, <action> | non utilisé (vérifié : `<motif>`) | non vérifiable (<raison>)
 - **New** (Now) [<fonctionnalité>](<url>) : remplace <contournement> `<fichier:ligne>`
 - **New** (Later) [<fonctionnalité>](<url>) : utile quand <cas>
@@ -148,11 +159,13 @@ Shorten each bullet, never drop a change or an item.
 - **Docs** `<fichier:ligne>` : <ce qui devient faux>
 `<commande>`
 
-Minor :
+### <pkg ou famille> <installée> → <cible> · Action required · [notes](<url>)
+- <même forme d'item, en dernier : l'action est manuelle>
+`<commande>`
 
-| Paquet | Version | Résumé | Notes |
-|---|---|---|---|
-| <pkg> | <a→b> | <verbe anglais>: <effet> | [notes](<url>) |
+## Failles transitives (<n>)
+- <paquet> <version> via <paquet direct> · <gravité> · corrigé en <version> · [<GHSA>](<url>)
+`pnpm audit --fix=update --no-add-release-age-exclusions`
 
 ## Non vérifié
 <checks en échec, notes manquantes, recherches impossibles>
@@ -161,8 +174,9 @@ Minor :
 ```bash
 cd <dir>
 pnpm update --latest pnpm   # toujours en premier
-pnpm update --latest <a> <b>
-# <commande>   # action required : <raison>
+pnpm update --latest <mineures>   # le lot sans effet du tableau Minor
+pnpm update --latest <pkg>   # une ligne par item restant, sans action d'abord
+# <commande>   # action required : <raison>, en dernier
 pnpm audit --fix=update --no-add-release-age-exclusions
 pnpm exec playwright install
 pnpm install
@@ -186,8 +200,8 @@ An item carries one tag at most, the strongest in this order:
 - `Security`: a fixed vulnerability.
 - `Major`: a major version, or a minor version in `0.x`.
 
-Order the items: `Action required`, `Security`, `Major`, the items with a `(Now)` change, then the others.
-The `Minor` table lists the packages whose interval has one or two changes, with no vulnerability, no notable feature, and no action. A package with three or more changes gets its own `###` item, and every change gets a bullet. Each summary starts with an English verb and a colon, then the detail in French, for example `fixes:`, `aligns:`, `bumps:`, `updates:`, `adds:`, `speeds up:`. Each row has its `[notes]` link.
+Order the `###` items for execution: `Security`, `Major`, the items with a `(Now)` change, the others, then `Action required` last. The report reads from top to bottom as the run order, and the manual work comes at the end.
+The `Minor` table comes before the `###` items: those updates have no effect, and run first. It lists the packages whose interval has one or two changes, with no vulnerability, no notable feature, and no action. A package with three or more changes gets its own `###` item, and every change gets a bullet. Each summary starts with an English verb and a colon, then the detail in French, for example `fixes:`, `aligns:`, `bumps:`, `updates:`, `adds:`, `speeds up:`. Each row has its command and its `[notes]` link.
 A package with a security fix or a notable feature goes in its own `###` item, not in the table.
 
 Each item ends with its command:
@@ -202,9 +216,11 @@ In "Tout installer":
 
 - `<dir>` is the package directory, relative to the starting directory when possible;
 - the pnpm update runs first, before every other update, so the later updates benefit from the new pnpm;
-- the items with the default command share one `pnpm update --latest` line, and each other item gets its own line;
+- the Minor items follow on one batch line: they have no effect on the project, and clear the ground;
+- after them, each item gets its own command line, so the user can run the steps one by one; the items that need no action come before the commented ones;
 - `pnpm audit --fix=update --no-add-release-age-exclusions` appears only with advisories;
 - `pnpm exec playwright install` appears only when playwright updates, after the updates and before the checks;
+- `pnpm approve` appears only when pnpm lists packages awaiting approval after an update;
 - `pnpm install` appears only when the project rules ask for it after an update;
 - the checks run only when `scripts` has them, with `--run` for Vitest. Do not use a script that writes to the code, for example one that runs `lint:fix` or `format --write`;
 - `pnpm store path` never appears. That check guards the agent's sandbox, not the user's terminal.
@@ -221,7 +237,7 @@ Correct the report until all points are true:
 7. Each item carries one tag at most, the strongest, and the items follow the order above.
 8. Each breaking change is classified impact, unused, or unverifiable, with its `file:line`, its pattern, or its reason.
 9. Each `(Now)` marker cites its `file:line`.
-10. "Tout installer" lists every pending item, ends with `cd -`, and comments out each item that needs an action first, with the reason.
+10. "Tout installer" lists every pending item, ends with `cd -`, puts the Minor batch before the item lines, gives each item its own line, and comments out each item that needs an action first, with the reason.
 11. "Tout installer" runs `pnpm install` only when the project rules ask, and runs only the checks that exist.
 12. The pnpm update comes before every other update in "Tout installer", and `pnpm exec playwright install` appears only when playwright updates.
 

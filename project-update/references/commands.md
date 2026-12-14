@@ -30,6 +30,7 @@ When the release notes of the run describe a new or better form, use that form a
 | `pnpm audit --fix=update --no-add-release-age-exclusions` | Update the vulnerable transitive packages. Only with advisories. |
 | `pnpm patch <pkg>@<version>` | Start the redo of a version-bound patch. Finish with `pnpm patch-commit <path>`. |
 | `pnpm exec playwright install` | Download the new browsers after a playwright update. |
+| `pnpm approve` | Approve what a dependency may do: build scripts, agent skills, permissions. Run it when an install lists packages awaiting approval. |
 | `pnpm install` | Only when the project rules ask for it after an update. |
 
 ## Checks
