@@ -29,6 +29,10 @@ Audit one package per run. Never add `-r`.
 - Never read the tokens in `.npmrc`. pnpm loads that file for its requests.
 - Take each URL from a source you read. Keep a URL only when it leads to the package repository, its official site, or `github.com/advisories`.
 - Put Minor commands in the table and use separate `bash` blocks for other packages. Run individual commands from the package directory.
+- Compare the session directory with the package directory before writing commands.
+  Prefix single-command blocks with `cd <dir> &&` only when the directories differ.
+  If the session directory is unknown, use `cd` with the package's absolute path.
+  Quote the path when needed.
 - `references/commands.md` lists common commands and their usage. Read it when a command form is uncertain.
 - Do not trust a command form blindly. When release notes describe a new or better command, use it and describe the form it replaces.
 - Change no file before step 6.
@@ -131,25 +135,25 @@ Put the lines that the update makes false on one `Docs` line.
 Use this template exactly.
 It is a contract, not an example.
 Shorten each bullet, never drop a change or an item.
+The commands below show a package outside the session directory.
 
 ````markdown
 # Mises à jour de <package> du <date>
 <1-2 lignes : nombres, actions requises, failles>
-Commandes individuelles à lancer depuis `<dir>`.
 
 ## Runtime et gestionnaire
 ### pnpm <installée> → <cible> · [notes](<url>)
 - <changement 1>
 - <changement 2>
 ```bash
-<commande de mise à jour>
+cd <dir> && <commande de mise à jour>
 ```
 
 ### <runtime> <installée> → <cible> · [notes](<url>)
 - <changement 1>
 - <changement 2>
 ```bash
-<commande de mise à jour>
+cd <dir> && <commande de mise à jour>
 ```
 
 ## Packages (<n>)
@@ -161,7 +165,7 @@ Minor, à lancer en premier :
 
 Toutes les mineures :
 ```bash
-pnpm update --latest <mineures>
+cd <dir> && pnpm update --latest <mineures>
 ```
 
 ### <pkg ou famille> <installée> → <cible> · <Security | Major> · [notes](<url>)
@@ -175,19 +179,19 @@ pnpm update --latest <mineures>
 - **Before install** <override | patch | minimumReleaseAge | peer | alias npm:>
 - **Docs** `<fichier:ligne>` : <ce qui devient faux>
 ```bash
-<commande par paquet>
+cd <dir> && <commande par paquet>
 ```
 
 ### <pkg ou famille> <installée> → <cible> · Action required · [notes](<url>)
 - <même forme d'item, en dernier : l'action est manuelle>
 ```bash
-<commande par paquet>
+cd <dir> && <commande par paquet>
 ```
 
 ## Failles transitives (<n>)
 - <paquet> <version> via <paquet direct> · <gravité> · corrigé en <version> · [<GHSA>](<url>)
 ```bash
-pnpm audit --fix=update --no-add-release-age-exclusions
+cd <dir> && pnpm audit --fix=update --no-add-release-age-exclusions
 ```
 
 ## État des dépendances installées
@@ -199,7 +203,7 @@ pnpm audit --fix=update --no-add-release-age-exclusions
 
 ## Tout installer
 ```bash
-cd <dir>
+cd <dir> && {
 <commande pnpm>   # en premier, si une mise à jour est proposée
 <commande du runtime>   # si une mise à jour est proposée
 pnpm update --latest <mineures>   # le lot sans effet du tableau Minor
@@ -209,7 +213,7 @@ pnpm audit --fix=update --no-add-release-age-exclusions
 pnpm exec playwright install
 pnpm install
 pnpm <vérifications du package>   # seulement les scripts que package.json a
-cd -
+}
 ```
 ````
 
@@ -250,7 +254,8 @@ Choose each package's individual command as follows:
 
 In "Tout installer":
 
-- `<dir>` is the package directory, relative to the starting directory when possible;
+- `<dir>` is the package directory, relative to the session directory when possible;
+- omit `cd <dir> &&` and the enclosing braces when the session is already in the package directory;
 - a proposed pnpm update runs first, before the other updates;
 - the Minor items follow on one batch line: they have no effect on the project, and clear the ground;
 - group compatible updates when they use the same command and need no separate action or intermediate step;
@@ -274,7 +279,7 @@ Correct the report until all points are true:
 7. Each item carries one tag at most, the strongest, and the items follow the order above.
 8. Each breaking change is classified impact, unused, or unverifiable, with its `file:line`, its pattern, or its reason.
 9. Each `(Now)` marker cites its `file:line`.
-10. "Tout installer" lists every pending item and ends with `cd -`.
+10. "Tout installer" lists every pending item and uses `cd` only when needed.
     It groups only compatible updates and comments out each item that needs an action first, with the reason.
 11. "Tout installer" runs `pnpm install` only when the project rules ask, and runs only the checks that exist.
 12. A proposed pnpm update comes before the other updates, and `pnpm exec playwright install` appears only when playwright updates.
