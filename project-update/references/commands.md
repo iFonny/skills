@@ -7,8 +7,10 @@ When the release notes of the run describe a new or better form, use that form a
 
 | Command | Usage |
 |---|---|
-| `pnpm outdated --format json` | List the outdated packages, and the runtime and package manager of `devEngines`. |
+| `pnpm outdated --format json` | List outdated packages and any pnpm-managed runtime or package manager reported by the command. |
 | `pnpm audit --json` | List the advisories, with the path of each vulnerable package. |
+| `pnpm audit deprecations` | List installed packages marked deprecated by the registry. Available since pnpm 12.24.0. |
+| `pnpm audit engines` | List installed packages incompatible with the current Node.js version or platform. Available since pnpm 12.24.0. |
 | `pnpm view <pkg> time --json` | Read the publish dates, to apply `minimumReleaseAge`. |
 | `pnpm view <pkg> dist-tags --json` | Read the tags, for a prerelease or an `npm:` alias. |
 | `pnpm view <pkg>@<version> peerDependencies --json` | Compare the peers of the target with the installed version, for a published package. |
@@ -17,7 +19,7 @@ When the release notes of the run describe a new or better form, use that form a
 
 | Command | Usage |
 |---|---|
-| `pnpm update --latest pnpm` | Run this first, so the later updates benefit from the new pnpm. |
+| `pnpm update --latest pnpm` | Update a pnpm version managed by the project, when this command applies. |
 | `pnpm update --latest <pkgs>` | Update an item. Moves an override since pnpm 12.23.0. |
 | `pnpm update --tag <tag> <pkg>` | Take a prerelease target from a dist-tag. Read the version of the tag first: `--tag` can downgrade. |
 | `pnpm add [-D] <alias>@npm:<pkg>@<version>` | Update an `npm:` alias, for example `@typescript/native`. |
