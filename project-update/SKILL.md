@@ -26,6 +26,8 @@ Audit one package per run. Never add `-r`.
 - Never read the tokens in `.npmrc`. pnpm loads that file for its requests.
 - Take each URL from a source you read. Keep a URL only when it leads to the package repository, its official site, or `github.com/advisories`.
 - End each command block for the user with `cd -`.
+- `references/commands.md` holds every command of the run, with its usage. Read it when a command form is uncertain. It also lists the follow-ups: patch redo, playwright browsers, audit fix, checks.
+- Do not trust a command form blindly. When the release notes of this run describe a new or better command, use it in the report and name the form it replaces.
 - Change no file before step 6.
 
 ## Steps
@@ -105,7 +107,10 @@ Noise is only the package's own internal dependencies, its CI, and typo fixes.
 A `(Now)` or `(Later)` marker ranks a change; it never removes it.
 Add `(Now)` when the change replaces a workaround, a patch, a TODO, an exception, an override, or a local utility. Cite it with `file:line`.
 Add `(Later)` when the change touches an API or a domain that the project already uses. Give the use case in one sentence.
-A notable feature with no link to the current code gets no marker.
+A notable feature with no link to the current code gets no marker, and still gets its bullet.
+When the project could adopt the feature later, add the use case in one sentence, as in `utile quand <cas>`.
+A protocol, a CLI option, or a config key of a tool the project runs is easy to adopt later.
+Never drop a change because the project does not use it today. The reader decides what is interesting.
 
 For `Docs`, search the old version number in the repository, except in the lockfile, `node_modules`, `.git`, and `CHANGELOG.md`.
 Put the lines that the update makes false on one `Docs` line.
@@ -135,7 +140,7 @@ Shorten each bullet, never drop a change or an item.
 - **Breaking** <changement> : impact `<fichier:ligne>`, <action> | non utilisé (vérifié : `<motif>`) | non vérifiable (<raison>)
 - **New** (Now) [<fonctionnalité>](<url>) : remplace <contournement> `<fichier:ligne>`
 - **New** (Later) [<fonctionnalité>](<url>) : utile quand <cas>
-- **New** [<fonctionnalité>](<url>)
+- **New** [<fonctionnalité>](<url>) : utile quand <cas>
 - (Now) <correctif> : rend inutile <contournement> `<fichier:ligne>`
 - <correctif ou amélioration>
 - **Security** <impact, version corrigée> · [<GHSA>](<url>)
@@ -155,11 +160,13 @@ Minor :
 ## Tout installer
 ```bash
 cd <dir>
+pnpm update --latest pnpm   # toujours en premier
 pnpm update --latest <a> <b>
 # <commande>   # action required : <raison>
 pnpm audit --fix=update --no-add-release-age-exclusions
+pnpm exec playwright install
 pnpm install
-pnpm type-check && pnpm lint && pnpm test --run
+pnpm <vérifications du package>   # seulement les scripts que package.json a
 cd -
 ```
 ````
@@ -170,6 +177,8 @@ Without advisories, keep the section with one line, `Aucune faille signalée.`, 
 
 The `[notes]` link points to the page where you read the notes of the interval: the GitHub releases page, the single release tag, the `CHANGELOG.md`, or the official release-notes page.
 A source with no date or no link goes to "Non vérifié".
+
+A runtime or package-manager item follows the rules of a package item. Every behavior change of the interval gets a bullet, and each feature the project could adopt later gets its use case.
 
 An item carries one tag at most, the strongest in this order:
 
@@ -192,10 +201,12 @@ Each item ends with its command:
 In "Tout installer":
 
 - `<dir>` is the package directory, relative to the starting directory when possible;
+- the pnpm update runs first, before every other update, so the later updates benefit from the new pnpm;
 - the items with the default command share one `pnpm update --latest` line, and each other item gets its own line;
-- `pnpm install` appears only when the project rules ask for it after an update;
 - `pnpm audit --fix=update --no-add-release-age-exclusions` appears only with advisories;
-- the checks run only when `scripts` has them, with `--run` for Vitest. Do not use `before-commit`, because its `lint:fix` changes the code;
+- `pnpm exec playwright install` appears only when playwright updates, after the updates and before the checks;
+- `pnpm install` appears only when the project rules ask for it after an update;
+- the checks run only when `scripts` has them, with `--run` for Vitest. Do not use a script that writes to the code, for example one that runs `lint:fix` or `format --write`;
 - `pnpm store path` never appears. That check guards the agent's sandbox, not the user's terminal.
 
 Before you send the report, check each point below.
@@ -204,7 +215,7 @@ Correct the report until all points are true:
 1. The sections appear in the template order, with no added section. Empty sections are not required, except "Failles transitives".
 2. Labels use the English wording from the rules, and `(Now)` and `(Later)` appear only where the rules allow them.
 3. Each item with a new version has its own `###` title or a row in the `Minor` table. Each `<n>` equals the number of items in its section.
-4. Each `###` item lists every behavior change of its interval. An item with one or two bullets over several versions is incomplete: read the notes again.
+4. Each `###` item lists every behavior change of its interval. An item with one or two bullets over several versions is incomplete: read the notes again. Each feature the project could adopt later carries its use case in one sentence.
 5. Every `###` title and every `Minor` row has its `[notes]` link, and every URL in the report comes from a source you read.
 6. Each `###` item ends with its command, on its own line, when it fits on one short line.
 7. Each item carries one tag at most, the strongest, and the items follow the order above.
@@ -212,11 +223,14 @@ Correct the report until all points are true:
 9. Each `(Now)` marker cites its `file:line`.
 10. "Tout installer" lists every pending item, ends with `cd -`, and comments out each item that needs an action first, with the reason.
 11. "Tout installer" runs `pnpm install` only when the project rules ask, and runs only the checks that exist.
+12. The pnpm update comes before every other update in "Tout installer", and `pnpm exec playwright install` appears only when playwright updates.
 
 ### 6. Install on request
 
 The user's request to install is the approval.
 Run one command per item, from the package directory, then check the version with `pnpm list <pkg> --depth 0`.
+When pnpm updates, run its update first: the later updates benefit from the new resolver.
+After a playwright update, run `pnpm exec playwright install` to download the new browsers.
 Stop at the first failure and report it. Do not roll back.
 For a patch, offer to redo it. For a `minimumReleaseAge` exclusion, ask before you add one.
 At the end, run `pnpm install` when the project rules ask, then the checks from the report.
