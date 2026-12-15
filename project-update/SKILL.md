@@ -245,7 +245,7 @@ An item carries one tag at most, the strongest in this order:
 - `Security`: a fixed vulnerability.
 - `Major`: a major version, or a minor version in `0.x`.
 
-Order the `###` items for execution: `Security`, `Major`, the items with a `(Now)` change, the others, then `Action required` last. The report reads from top to bottom as the run order, and the manual work comes at the end.
+Order the `###` items for execution: `Security` first, then from the quickest to the longest to apply in the code: the update alone, a small code change, a migration, then `Action required` last. Judge the effort from the item's bullets. The report reads from top to bottom as the run order, and the manual work comes at the end.
 The `Minor` table comes before the `###` items: those updates have no effect, and run first. It lists the packages whose interval has one or two changes, with no vulnerability, no notable feature, and no action. A package with three or more changes gets its own `###` item, and every change gets a bullet. Each summary starts with an English verb and a colon, then the detail in French, for example `fixes:`, `aligns:`, `bumps:`, `updates:`, `adds:`, `speeds up:`. Each row has its command and its `[notes]` link.
 After the table, add one block for all Minor updates.
 A package with a security fix or a notable feature goes in its own `###` item, not in the table.
@@ -283,7 +283,7 @@ Correct the report until all points are true:
 4. Each `###` item lists every behavior change of its interval. An item with one or two bullets over several versions is incomplete: read the notes again. Each feature the project could adopt later carries its use case in one sentence.
 5. Every `###` title and every `Minor` row has its `[notes]` link, and every URL in the report comes from a source you read.
 6. Each package has its own copyable command, or a stated reason for a shared command.
-7. Each item carries one tag at most, the strongest, and the items follow the order above.
+7. Each item carries one tag at most, the strongest, and the items follow the effort order above.
 8. Each breaking change is classified impact, unused, or unverifiable, with its `file:line`, its pattern, or its reason.
 9. Each `(Now)` marker cites its `file:line`.
 10. "Tout installer" lists every pending item and uses `cd` only when needed.
