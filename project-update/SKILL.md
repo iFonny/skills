@@ -88,6 +88,7 @@ Check these constraints for each item:
 - **Override**: since pnpm 12.23.0, `pnpm update --latest <name>` moves the override. It blocks only when the override uses `npm:`, `$`, or `catalog:`.
 - **Version-bound patch**: the patch needs a redo or a removal. Check whether the issue named in the comment is fixed.
 - **`minimumReleaseAge`**: the default is 1440 minutes, non-strict when the project does not set it. The target is the newest version past the delay. Name the younger version with its date. Also name the version-bound exclusions that the update makes useless. Apply this rule to every update list you give the user, also outside the report.
+  When the target differs from the `latest` dist-tag, the command is `pnpm update <pkg>@<target>`: `pnpm update --latest` can then install a younger tag or a prerelease.
 - **Published package**, without `private: true`: a changed `peerDependencies` entry is breaking for its consumers.
 - **Prerelease**: read the `dist-tags`. When `latest` is lower than the installed version, take the highest tag version that shares the installed major and minor, and propose `pnpm update --tag <tag> <pkg>`. `--tag` can downgrade, so read the version of the tag first.
 - **`npm:` alias**: the command is `pnpm add [-D] <alias>@npm:<pkg>@<v>`.
@@ -254,6 +255,7 @@ A package with a security fix or a notable feature goes in its own `###` item, n
 Choose each package's individual command as follows:
 
 - by default, `pnpm update --latest <pkg>`;
+- `pnpm update <pkg>@<target>` when the target is not the `latest` dist-tag;
 - the official upgrade command of the package, when one applies;
 - the command of a project skill, for example `pnx storybook@latest upgrade`;
 - `pnpm update --tag <tag> <pkg>` for a prerelease;

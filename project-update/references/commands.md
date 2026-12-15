@@ -21,6 +21,7 @@ When the release notes of the run describe a new or better form, use that form a
 |---|---|
 | `pnpm update --latest pnpm` | Update a pnpm version managed by the project, when this command applies. |
 | `pnpm update --latest <pkgs>` | Update an item. Moves an override since pnpm 12.23.0. |
+| `pnpm update <pkg>@<version>` | Update to an exact target, when `minimumReleaseAge` or a dist-tag keeps the target below `latest`. Keeps the range prefix of `package.json`. |
 | `pnpm update --tag <tag> <pkg>` | Take a prerelease target from a dist-tag. Read the version of the tag first: `--tag` can downgrade. |
 | `pnpm add [-D] <alias>@npm:<pkg>@<version>` | Update an `npm:` alias, for example `@typescript/native`. |
 | `pnpm list <pkg> --depth 0` | Check the installed version after an update. |
