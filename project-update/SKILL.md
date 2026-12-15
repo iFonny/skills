@@ -95,6 +95,7 @@ Check these constraints for each item:
 ### 3. Changelogs
 
 Read the release notes for the interval: GitHub releases, then `CHANGELOG.md`, then the official page.
+When the notes only list pull request titles, also read the official release blog post, for example `nextjs.org/blog/next-16-5` for Next.js 16.5.
 Use at most one fallback search per item.
 For a major version, also read the official migration guide.
 Name the versions that the notes do not cover.
