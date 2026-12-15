@@ -25,6 +25,17 @@ When the release notes of the run describe a new or better form, use that form a
 | `pnpm add [-D] <alias>@npm:<pkg>@<version>` | Update an `npm:` alias, for example `@typescript/native`. |
 | `pnpm list <pkg> --depth 0` | Check the installed version after an update. |
 
+## Official upgrade commands
+
+Use these commands instead of `pnpm update` when the installed version and the target fit the usage.
+Check the linked page before each use. When it gives a different command, use it and name the listed form it replaces.
+
+| Package | Command | Usage |
+|---|---|---|
+| `next` | `pnpm next upgrade` | From Next.js 16.1. Updates Next.js, React, and React DOM, and runs codemods. It can ask which codemods to apply. Read the version guide for the migrations it skips. [Docs](https://nextjs.org/docs/app/getting-started/upgrading) |
+| `next` | `pnx @next/codemod@canary upgrade latest` | Before Next.js 16.1. Same effect as `next upgrade`. [Docs](https://nextjs.org/docs/app/guides/upgrading/codemods#upgrade) |
+| `storybook` | `pnx storybook@latest upgrade` | Run from the repository root. Upgrades every Storybook package, runs the automigrations, then `storybook doctor`. One major version per run. [Docs](https://storybook.js.org/docs/releases/upgrading) |
+
 ## Follow-ups
 
 | Command | Usage |

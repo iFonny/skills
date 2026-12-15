@@ -99,6 +99,12 @@ Use at most one fallback search per item.
 For a major version, also read the official migration guide.
 Name the versions that the notes do not cover.
 
+For each `###` item, check the package's official upgrade documentation for a dedicated upgrade command, such as a CLI command or a codemod.
+`references/commands.md` lists the known commands. Check the official page before each use.
+When the page gives a different command, use it and name the listed form it replaces.
+Use that command when it supports the installed version and the target.
+In the item, state what the command changes besides the version, and whether it asks questions.
+
 For more than six items, use at most three subagent batches, on a low-cost model when the host allows it.
 A subagent runs no pnpm command and returns the search patterns. The parent runs every code search.
 For each item, a subagent returns: covered versions; breaking changes and deprecations with their search patterns; new features with their search patterns; fixes; security; links and sources.
@@ -247,6 +253,7 @@ A package with a security fix or a notable feature goes in its own `###` item, n
 Choose each package's individual command as follows:
 
 - by default, `pnpm update --latest <pkg>`;
+- the official upgrade command of the package, when one applies;
 - the command of a project skill, for example `pnx storybook@latest upgrade`;
 - `pnpm update --tag <tag> <pkg>` for a prerelease;
 - `pnpm add [-D] <alias>@npm:<pkg>@<v>` for an alias;
